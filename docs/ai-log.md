@@ -157,3 +157,22 @@ The instructor-provided sponsor images were unavailable. I did not download rand
 **Evidence:** `docs/gemini-normalization-critique.md`
 
 **Related decision:** `docs/adr/001-data-contract.md`
+
+
+# Lab 5 AI Collaboration Log
+
+## ChatGPT — Supabase access rules and verification
+
+I used ChatGPT Edu to review who should be able to read and edit property listings, connect the Next.js app to Supabase, and plan tests for the access rules.
+
+The public read route returns approved listings. The edit route verifies the signed-in user, accepts only changes to the title or price, and relies on Supabase policies to restrict edits to the owner’s pending or rejected listings. The app uses a publishable key, not a service-role key.
+
+I ran the tests myself and recorded the results in `docs/security-audit.md`. The homepage showed the approved listing but not the pending one. The edit route accepted Owner A’s request for their pending listing and denied the signed-out request, Owner B’s request, and Owner A’s request for the approved listing.
+
+## Google AI Studio — Database authorization critique
+
+I asked Google AI Studio to review the Lab 5 schema, access rules, and test coverage. It identified two strengths: limiting owner edits to unapproved listings and limiting the API to specific editable fields. It also noted that the `property_sponsors` join table avoids duplicating sponsor records.
+
+Some of its suggested checks were already documented in `docs/security-audit.md` but were not included in my prompt. The SQL Editor tests showed that Owner A could read their pending listing, that signed-out visitors saw only the active sponsor, and that unauthorized property edits were blocked. I did not count those as new findings.
+
+I kept the recommendation to verify the live database privileges on `approval_status` and `owner_id`, because the API’s field validation does not prove what the database permits. Editing a rejected listing and testing access to `profiles`, `inquiries`, and `property_sponsors` are still coverage gaps. I did not change any permissions based on the critique.
