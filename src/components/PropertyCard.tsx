@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Property } from "@/types";
 
 interface PropertyCardProps {
-  property: Property;
+  property: Omit<Property, "detailsUrl"> & { detailsUrl?: string };
   priority?: boolean;
 }
 
@@ -52,12 +52,14 @@ export default function PropertyCard({
         </ul>
 
         <div className="flex flex-wrap gap-3">
-          <a
-            href={property.detailsUrl}
-            className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
-          >
-            View details for {property.streetAddress}
-          </a>
+          {property.detailsUrl && (
+            <a
+              href={property.detailsUrl}
+              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+            >
+              View details for {property.streetAddress}
+            </a>
+          )}
 
           <button
             type="button"
