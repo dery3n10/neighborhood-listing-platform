@@ -98,6 +98,7 @@ export default function DatabasePropertyList() {
             squareFootage: listing.square_feet,
             imageSrc: "/images/property-placeholder.svg",
             imageAlt: `Property at ${listing.address_line}`,
+            detailsUrl: `/properties/${listing.id}`,
           }}
         />
       ))}
