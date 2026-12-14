@@ -4,6 +4,21 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import PropertyCard from "@/components/PropertyCard";
 
+const SAVED_PROPERTIES_KEY = "neighborhood-listing:saved-properties";
+
+function readSavedPropertyIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_PROPERTIES_KEY);
+    const saved: unknown = raw ? JSON.parse(raw) : [];
+
+    return Array.isArray(saved)
+      ? saved.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 const propertyResponseSchema = z.object({
   properties: z.array(
     z.object({
@@ -31,6 +46,9 @@ type ListingState =
 
 export default function DatabasePropertyList() {
   const [state, setState] = useState<ListingState>({ status: "loading" });
+  const [savedPropertyIds, setSavedPropertyIds] = useState<string[]>([]);
+  const [storageError, setStorageError] = useState(false);
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,6 +68,7 @@ export default function DatabasePropertyList() {
         );
 
         if (!controller.signal.aborted) {
+          setSavedPropertyIds(readSavedPropertyIds());
           setState({ status: "ready", listings: properties });
         }
       } catch {
@@ -62,6 +81,21 @@ export default function DatabasePropertyList() {
     void loadProperties();
     return () => controller.abort();
   }, []);
+
+  function toggleFavorite(propertyId: string) {
+    const nextIds = savedPropertyIds.includes(propertyId)
+      ? savedPropertyIds.filter((id) => id !== propertyId)
+      : [...savedPropertyIds, propertyId];
+
+    setSavedPropertyIds(nextIds);
+
+    try {
+      window.localStorage.setItem(SAVED_PROPERTIES_KEY, JSON.stringify(nextIds));
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
 
   if (state.status === "loading") {
     return <p className="mt-6" role="status">Loading properties…</p>;
@@ -79,29 +113,61 @@ export default function DatabasePropertyList() {
     return <p className="mt-6">No approved properties are available yet.</p>;
   }
 
+  const visibleListings = showSavedOnly
+    ? state.listings.filter((listing) => savedPropertyIds.includes(listing.id))
+    : state.listings;
+
   return (
-    <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {state.listings.map((listing, index) => (
-        <PropertyCard
-          key={listing.id}
-          priority={index === 0}
-          property={{
-            id: listing.id,
-            title: listing.title,
-            streetAddress: listing.address_line,
-            city: listing.city,
-            state: listing.state,
-            zipCode: listing.zip_code,
-            price: listing.price,
-            bedrooms: listing.bedrooms,
-            bathrooms: listing.bathrooms,
-            squareFootage: listing.square_feet,
-            imageSrc: "/images/property-placeholder.svg",
-            imageAlt: `Property at ${listing.address_line}`,
-            detailsUrl: `/properties/${listing.id}`,
-          }}
+    <>
+      <label className="mt-6 inline-flex items-center gap-2 font-medium text-slate-900">
+        <input
+          type="checkbox"
+          checked={showSavedOnly}
+          onChange={(event) => setShowSavedOnly(event.target.checked)}
+          className="h-4 w-4 accent-blue-700"
         />
-      ))}
-    </div>
+        Saved only
+      </label>
+
+      {storageError && (
+        <p className="mt-3 text-red-700" role="status">
+          Browser storage is unavailable. Your latest favorite changes may not
+          survive a refresh.
+        </p>
+      )}
+
+      {visibleListings.length === 0 ? (
+        <p className="mt-4 text-slate-600" role="status">
+          You haven’t saved any properties yet. Uncheck Saved only to browse
+          available properties.
+        </p>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visibleListings.map((listing, index) => (
+            <PropertyCard
+              key={listing.id}
+              priority={index === 0}
+              isFavorite={savedPropertyIds.includes(listing.id)}
+              onToggleFavorite={() => toggleFavorite(listing.id)}
+              property={{
+                id: listing.id,
+                title: listing.title,
+                streetAddress: listing.address_line,
+                city: listing.city,
+                state: listing.state,
+                zipCode: listing.zip_code,
+                price: listing.price,
+                bedrooms: listing.bedrooms,
+                bathrooms: listing.bathrooms,
+                squareFootage: listing.square_feet,
+                imageSrc: "/images/property-placeholder.svg",
+                imageAlt: `Property at ${listing.address_line}`,
+                detailsUrl: `/properties/${listing.id}`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
