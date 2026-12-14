@@ -1,20 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import type { Property } from "@/types";
 
 interface PropertyCardProps {
   property: Omit<Property, "detailsUrl"> & { detailsUrl?: string };
   priority?: boolean;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }
 
 export default function PropertyCard({
   property,
   priority = false,
+  isFavorite,
+  onToggleFavorite,
 }: PropertyCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
-
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <Image
@@ -65,7 +66,7 @@ export default function PropertyCard({
             type="button"
             aria-pressed={isFavorite}
             aria-label={`Favorite ${property.streetAddress}`}
-            onClick={() => setIsFavorite((current) => !current)}
+            onClick={onToggleFavorite}
             className={`rounded-lg border border-slate-400 px-4 py-2 font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 ${
               isFavorite ? "bg-blue-100" : "bg-white"
             }`}
