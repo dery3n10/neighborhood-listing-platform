@@ -49,6 +49,7 @@ export default function DatabasePropertyList() {
   const [savedPropertyIds, setSavedPropertyIds] = useState<string[]>([]);
   const [storageError, setStorageError] = useState(false);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,7 +81,7 @@ export default function DatabasePropertyList() {
 
     void loadProperties();
     return () => controller.abort();
-  }, []);
+  }, [retryCount]);
 
   function toggleFavorite(propertyId: string) {
     const nextIds = savedPropertyIds.includes(propertyId)
@@ -103,9 +104,22 @@ export default function DatabasePropertyList() {
 
   if (state.status === "error") {
     return (
-      <p className="mt-6 text-red-700" role="alert">
-        Could not load properties. Please refresh the page to try again.
-      </p>
+      <div className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4">
+        <p role="alert" className="text-red-900">
+          Could not load properties right now. You can try again without
+          refreshing the page.
+        </p>
+        <button
+          type="button"
+          className="mt-3 rounded-lg bg-red-800 px-4 py-2 font-semibold text-white hover:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2"
+          onClick={() => {
+            setState({ status: "loading" });
+            setRetryCount((count) => count + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 
