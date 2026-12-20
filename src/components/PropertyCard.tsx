@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Property } from "@/types";
 
 interface PropertyCardProps {
@@ -14,6 +14,8 @@ export default function PropertyCard({
   priority = false,
 }: PropertyCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = useId();
 
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -27,7 +29,7 @@ export default function PropertyCard({
       />
 
       <div className="space-y-4 p-5">
-        <div>
+        <header>
           <h3 className="text-xl font-bold text-slate-950">
             {property.title}
           </h3>
@@ -36,7 +38,7 @@ export default function PropertyCard({
             {property.streetAddress}, {property.city}, {property.state}{" "}
             {property.zipCode}
           </address>
-        </div>
+        </header>
 
         <p className="text-2xl font-bold text-blue-700">
           ${property.price.toLocaleString()}
@@ -52,12 +54,16 @@ export default function PropertyCard({
         </ul>
 
         <div className="flex flex-wrap gap-3">
-          <a
-            href={property.detailsUrl}
+          <button
+            type="button"
+            aria-label={`View details for ${property.streetAddress}`}
+            aria-expanded={detailsOpen}
+            aria-controls={detailsId}
+            onClick={() => setDetailsOpen((current) => !current)}
             className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
-            View details for {property.streetAddress}
-          </a>
+            View Details
+          </button>
 
           <button
             type="button"
@@ -70,6 +76,15 @@ export default function PropertyCard({
           >
             Favorite
           </button>
+        </div>
+
+        <div id={detailsId} hidden={!detailsOpen}>
+          <a
+            href={property.detailsUrl}
+            className="rounded text-blue-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+          >
+            Open full listing for {property.streetAddress}
+          </a>
         </div>
       </div>
     </article>

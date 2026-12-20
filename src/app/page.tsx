@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
 import SearchFilters from "@/components/SearchFilters";
 import SponsorBanner from "@/components/SponsorBanner";
@@ -27,6 +28,12 @@ export default function Home() {
             Explore neighborhood properties and connect with organizations that
             support the community.
           </p>
+          <Link
+            href="/exam-listings"
+            className="mt-4 inline-block rounded font-semibold text-blue-700 underline focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+          >
+            Browse exam listings and send an inquiry
+          </Link>
         </header>
 
         <section className="mt-12" aria-labelledby="search-heading">

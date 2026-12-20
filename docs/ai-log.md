@@ -157,3 +157,21 @@ The instructor-provided sponsor images were unavailable. I did not download rand
 **Evidence:** `docs/gemini-normalization-critique.md`
 
 **Related decision:** `docs/adr/001-data-contract.md`
+
+## Midterm Practical Examination
+
+| Step / Tool | Prompt Summary | Model Output Used | Model Output Rejected & Rationale | Verification Method | Associated Git Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Part 1 / ChatGPT | Reviewed the exam's branch and `.gitignore` requirements against my existing repository. | Used the branch setup and ignore-file checks. Added `dist/` because the other required paths were already covered. | Used the existing `.env*` rule instead of adding duplicate environment-file patterns. | Confirmed the exam branch with `git status --short --branch`, checked for tracked environment filenames with `git ls-files`, and reviewed the `.gitignore` diff. | `c553d31`. |
+| Part 2 / ChatGPT | Draft the three exam user stories with Given/When/Then criteria, estimates, and traceability to the planned implementation. | Used the three role-based stories, scope estimates, and traceability table. | Kept the links labeled as planned because the target implementation files were still being built. | Ran `git diff --cached --check` before committing the requirements. | `262c5fa` |
+| Part 3 / ChatGPT | Adapt the five-table Lab 5 schema to the exam's required fields and constraints. | Used a standalone migration with foreign keys, check constraints, and RLS enabled on all five tables. | Kept the Lab 5 migrations separate because the exam defines the same tables with different columns and constraints. Used `now()` for the `timestamptz` defaults. | Reviewed the migration diff. Execution is pending an isolated Supabase database. | `59fa6fc` |
+| Part 4 / ChatGPT | Draft least-privilege policies and a role-based audit matrix. | Used scoped owner writes, approved public reads, active sponsor visibility, and restricted inquiry reads. | Limited inquiry submissions to approved listings. Kept audit outcomes pending until the tests run. | Reviewed the policy diff and documented expected outcomes. Database tests are pending. | `cdc970d`, `a603325` |
+| Part 5 / ChatGPT | Implement a strict property payload schema and server-side GET and POST handlers. | Used Zod and a session-scoped Supabase client for owner inserts. | Kept the service-role client out of public reads and owner submissions. | Ran `npx next typegen` and `npx tsc --noEmit` successfully. API runtime testing is pending. | `7b9995f` |
+| Part 6 / ChatGPT | Review the existing property card against the exam's semantic HTML, keyboard, and responsive requirements. | Added a semantic header and a keyboard-operable View Details button. | Kept the existing responsive grid and listing destination. | TypeScript and lint passed. Manually checked keyboard controls and the 1/2/3-column layout. | `be5ed68` |
+
+### Final implementation and verification
+
+| Step / Tool | Prompt Summary | Model Output Used | Model Output Rejected & Rationale | Verification Method | Associated Git Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Database isolation / ChatGPT | Keep both grading projects online while testing the exam migrations and access policies. | Used a dedicated midterm_exam schema in the replay project and scoped the exam client to it. | Avoided pausing either project or creating the exam tables in public because both projects already had conflicting tables. | Applied both migrations. Verified RLS on all five tables and recorded anonymous, owner, non-owner, and elevated role results in the security audit. | 8ade2f5 |
+| Listings and inquiries / ChatGPT | Show approved exam listings with active sponsor tiers and let visitors submit private inquiries. | Added the exam listings page, inquiry endpoint, form, and homepage link. | Kept inquiry responses limited to a submission confirmation so the API does not return inquiry records. | TypeScript and ESLint passed. Manually observed the gold sponsor and successful form submission. The inquiry endpoint returned HTTP 201. | e40bf80 |
