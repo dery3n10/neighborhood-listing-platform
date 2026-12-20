@@ -157,3 +157,9 @@ The instructor-provided sponsor images were unavailable. I did not download rand
 **Evidence:** `docs/gemini-normalization-critique.md`
 
 **Related decision:** `docs/adr/001-data-contract.md`
+
+## Midterm Practical Examination
+
+| Step / Tool | Prompt Summary | Model Output Used | Model Output Rejected & Rationale | Verification Method | Associated Git Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Part 1 / ChatGPT | Reviewed the exam's branch and `.gitignore` requirements against my existing repository. | Used the branch setup and ignore-file checks. Added `dist/` because the other required paths were already covered. | Used the existing `.env*` rule instead of adding duplicate environment-file patterns. | Confirmed the exam branch with `git status --short --branch`, checked for tracked environment filenames with `git ls-files`, and reviewed the `.gitignore` diff. | Pending first exam commit. |
