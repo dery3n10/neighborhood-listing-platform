@@ -29,3 +29,14 @@ Database-backed GET returned the approved test listing and omitted the draft.
 An authenticated POST returned HTTP 201, saved the listing as a draft, and
 returned an owner ID matching the signed-in user. Role-specific database
 results are recorded in the matrix above.
+
+## Sponsor and inquiry verification
+
+- An anonymous database query for the approved test listing returned the active
+  gold sponsor and omitted the inactive bronze sponsor.
+- Local POST /api/inquiries returned HTTP 201 with {"submitted":true}.
+- The local /exam-listings page showed the approved listing, the active sponsor,
+  and the inquiry form. Submitting the form cleared the fields and showed
+  "Your inquiry was sent."
+- The hosted GET /api/properties returned the approved exam listing and omitted
+  the drafts after the exam branch was connected to Supabase.
