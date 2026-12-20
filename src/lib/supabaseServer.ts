@@ -13,6 +13,7 @@ export function createUserSupabaseClient(accessToken?: string) {
 
   return createClient(url, key, {
     auth,
+    db: { schema: "midterm_exam" },
     global: accessToken
       ? { headers: { Authorization: `Bearer ${accessToken}` } }
       : undefined,
@@ -27,5 +28,5 @@ export function createAdminSupabaseClient() {
     throw new Error("Supabase administrative connection settings are missing.");
   }
 
-  return createClient(url, key, { auth });
+  return createClient(url, key, { auth, db: { schema: "midterm_exam" } });
 }

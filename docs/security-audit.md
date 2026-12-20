@@ -1,19 +1,20 @@
 # Midterm Row-Level Security Audit
 
-**Execution status:** Pending. The exam migration has been committed and
-still needs to be applied to an isolated Supabase database.
+**Execution status:** Both migrations ran successfully in the isolated
+`midterm_exam` schema in the Supabase replay project. The database catalog
+showed RLS enabled on all five exam tables.
 
 | Role | Operation | Expected result | Actual result |
 | --- | --- | --- | --- |
-| Anonymous | Read an approved listing | Allowed | Pending |
-| Anonymous | Read a draft listing | No draft row returned | Pending |
-| Owner A | Update their own draft listing | One row updated | Pending |
-| Owner A | Update Owner B's listing | Zero rows updated | Pending |
-| Owner A | Update their own approved listing | Zero rows updated | Pending |
-| Inquirer | Submit a valid inquiry | Allowed | Pending |
-| Inquirer | Read existing inquiries | Denied | Pending |
-| Property owner | Read inquiries for their own listing | Allowed | Pending |
-| Administrator | Read and write across all five tables using elevated server execution | Allowed | Pending |
+| Anonymous | Read an approved listing | Allowed | PASS — Approved listing returned. |
+| Anonymous | Read a draft listing | No draft row returned | PASS — No draft row returned. |
+| Owner A | Update their own draft listing | One row updated | PASS — 1 row updated. |
+| Owner A | Update Owner B's listing | Zero rows updated | PASS — 0 rows updated. |
+| Owner A | Update their own approved listing | Zero rows updated | PASS — 0 rows updated. |
+| Inquirer | Submit a valid inquiry | Allowed | PASS — 1 inquiry inserted as anon. |
+| Inquirer | Read existing inquiries | Denied | PASS — 0 inquiries visible to the signed-in non-owner. |
+| Property owner | Read inquiries for their own listing | Allowed | PASS — 1 inquiry visible to the owner. |
+| Administrator | Read and write across all five tables using elevated server execution | Allowed | PASS — service_role wrote and read back 1 row in each table in the SQL audit. |
 
 ## Local API checks
 
@@ -24,5 +25,7 @@ still needs to be applied to an isolated Supabase database.
 | Valid listing payload without a session | HTTP 401. The response asked the caller to sign in. |
 
 The six existing Lab 3 data-contract tests also passed with npm test.
-Database-backed reads, authenticated draft creation, and row-level security
-tests are still pending.
+Database-backed GET returned the approved test listing and omitted the draft.
+An authenticated POST returned HTTP 201, saved the listing as a draft, and
+returned an owner ID matching the signed-in user. Role-specific database
+results are recorded in the matrix above.

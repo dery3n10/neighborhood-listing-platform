@@ -1,13 +1,15 @@
 BEGIN;
 
-CREATE TABLE public.profiles (
+CREATE SCHEMA midterm_exam;
+
+CREATE TABLE midterm_exam.profiles (
   id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   role text NOT NULL
     CHECK (role IN ('admin', 'property_owner', 'sponsor', 'public')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE public.sponsors (
+CREATE TABLE midterm_exam.sponsors (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (char_length(name) >= 2),
   tier text NOT NULL CHECK (tier IN ('gold', 'silver', 'bronze')),
@@ -15,9 +17,9 @@ CREATE TABLE public.sponsors (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE public.properties (
+CREATE TABLE midterm_exam.properties (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+  owner_id uuid NOT NULL REFERENCES midterm_exam.profiles(id) ON DELETE RESTRICT,
   address text NOT NULL,
   price numeric(12, 2) NOT NULL CHECK (price >= 0),
   bedrooms integer NOT NULL CHECK (bedrooms >= 0),
@@ -28,25 +30,25 @@ CREATE TABLE public.properties (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE public.property_sponsors (
-  property_id uuid REFERENCES public.properties(id) ON DELETE CASCADE,
-  sponsor_id uuid REFERENCES public.sponsors(id) ON DELETE CASCADE,
+CREATE TABLE midterm_exam.property_sponsors (
+  property_id uuid REFERENCES midterm_exam.properties(id) ON DELETE CASCADE,
+  sponsor_id uuid REFERENCES midterm_exam.sponsors(id) ON DELETE CASCADE,
   PRIMARY KEY (property_id, sponsor_id)
 );
 
-CREATE TABLE public.inquiries (
+CREATE TABLE midterm_exam.inquiries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  property_id uuid NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+  property_id uuid NOT NULL REFERENCES midterm_exam.properties(id) ON DELETE CASCADE,
   inquirer_email text NOT NULL
     CHECK (inquirer_email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
   message text NOT NULL CHECK (char_length(message) >= 10),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.sponsors ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.properties ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.property_sponsors ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.inquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE midterm_exam.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE midterm_exam.sponsors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE midterm_exam.properties ENABLE ROW LEVEL SECURITY;
+ALTER TABLE midterm_exam.property_sponsors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE midterm_exam.inquiries ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
