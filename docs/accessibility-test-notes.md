@@ -87,3 +87,9 @@ I rejected the recommendation to use empty image alternative text because the la
 I rejected optional chaining for required numeric fields because the TypeScript `Property` interface requires `price` and `squareFootage` to be numbers. Invalid external data should be validated before it reaches the component.
 
 After the changes, Tab, Enter, and Space testing passed. The final Lighthouse accessibility score remained 100 with no failed audits.
+## Midterm property card checks
+
+- Tab reached View Details and Favorite, and Shift+Tab returned focus to View Details. The focus ring was visible.
+- Enter opened the full-listing link, and Space closed it while focus stayed on View Details.
+- The sample listing grid showed 1 column at 375 px, 2 columns at 768 px, and 3 columns at 1280 px.
+- TypeScript and ESLint passed.
